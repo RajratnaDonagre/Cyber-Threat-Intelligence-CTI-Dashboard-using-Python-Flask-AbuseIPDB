@@ -12,7 +12,7 @@ DB_PATH = PROJECT_ROOT / 'threat_data.db'
 TEMPLATE_DIR = Path(__file__).resolve().parent
 
 app = Flask(__name__, template_folder=str(TEMPLATE_DIR))
-API_KEY = 'd8a1b87dd43d36826bb006ff0470341137eb6d12f752e3e0b5484093862ef3bda226eb8ebc83e79d'
+API_KEY = 'ADD_YOUR_API_KEY'
 
 
 def init_db():

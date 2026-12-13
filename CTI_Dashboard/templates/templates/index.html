@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -6,6 +6,7 @@
     <title>CTI Threat Scanner</title>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
+        /* Define shared colors, surfaces, and sizing values. */
         :root {
             --bg: #071b2d;
             --panel: rgba(10, 25, 45, 0.95);
@@ -19,6 +20,7 @@
             --shadow: 0 30px 70px rgba(0, 0, 0, 0.25);
         }
 
+        /* Set the page foundation and main dashboard layout. */
         * { box-sizing: border-box; }
         body {
             margin: 0;
@@ -64,6 +66,7 @@
             line-height: 1.75;
         }
 
+        /* Style dashboard badges, summary cards, and scan controls. */
         .badge {
             background: rgba(71, 214, 255, 0.14);
             color: var(--accent);
@@ -156,6 +159,7 @@
             height: 360px;
         }
 
+        /* Keep tables readable and apply severity indicators. */
         .table-responsive {
             overflow-x: auto;
         }
@@ -274,45 +278,152 @@
         @media (max-width: 760px) {
             .chart-container { height: 280px; }
         }
+
+        /* Add dashboard-specific layout refinements and responsive rules. */
+        body {
+            background:
+                linear-gradient(135deg, rgba(71, 214, 255, 0.08), transparent 34%),
+                radial-gradient(circle at 90% 8%, rgba(255, 185, 70, 0.12), transparent 20%),
+                #07111f;
+        }
+
+        .container { max-width: 1240px; gap: 26px; }
+        .topbar { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+        .brand-mark { display: flex; align-items: center; gap: 12px; color: var(--text); font-weight: 800; letter-spacing: 0.02em; }
+        .brand-mark strong { color: var(--accent); }
+        .mark { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; background: var(--accent); color: #061123; font-weight: 900; box-shadow: 0 0 28px rgba(71, 214, 255, 0.28); }
+        .live-status { display: inline-flex; align-items: center; gap: 8px; color: #9ce6b0; font-size: 0.82rem; font-weight: 700; }
+        .live-status::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: #57d68a; box-shadow: 0 0 0 5px rgba(87, 214, 138, 0.12); }
+        header { align-items: flex-end; padding: 28px 0 8px; }
+        .brand h1 { max-width: 760px; font-size: clamp(2.2rem, 5vw, 4.6rem); line-height: 0.98; letter-spacing: -0.055em; }
+        .brand p { max-width: 620px; font-size: 1.02rem; }
+        .eyebrow { margin: 0; color: var(--accent); font-size: 0.76rem; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; }
+        .grid-3 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+        .card { min-width: 0; border-radius: 18px; background: linear-gradient(145deg, rgba(15, 35, 58, 0.96), rgba(8, 22, 39, 0.96)); border-color: rgba(151, 208, 255, 0.12); box-shadow: 0 18px 50px rgba(0, 0, 0, 0.22); }
+        .stat-card { min-height: 176px; position: relative; overflow: hidden; }
+        .stat-card::after { content: ''; position: absolute; width: 120px; height: 120px; right: -42px; bottom: -48px; border: 1px solid rgba(71, 214, 255, 0.22); border-radius: 50%; box-shadow: 0 0 0 18px rgba(71, 214, 255, 0.03), 0 0 0 36px rgba(71, 214, 255, 0.025); }
+        .stat-label { display: flex; justify-content: space-between; gap: 12px; color: var(--muted); font-size: 0.78rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; }
+        .stat-icon { color: var(--accent); font-size: 1.2rem; }
+        .metric { margin-top: 22px; font-size: 3.3rem; font-weight: 800; letter-spacing: -0.06em; }
+        .stat-note { display: block; margin-top: 10px; color: var(--muted); font-size: 0.82rem; }
+        .scan-card { grid-column: span 1; background: linear-gradient(145deg, rgba(19, 60, 75, 0.98), rgba(8, 33, 52, 0.98)); }
+        .scan-card h2 { color: var(--text); }
+        .scan-card form { gap: 12px; }
+        .scan-card input { padding: 14px 16px; border-radius: 10px; background: rgba(3, 13, 25, 0.42); }
+        .scan-card button { padding: 14px 18px; border-radius: 10px; }
+        .panel-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; margin-bottom: 20px; }
+        .panel-heading h2 { margin-bottom: 6px; }
+        .panel-subtitle { margin: 0; color: var(--muted); font-size: 0.86rem; }
+        .chart-card { min-height: 420px; }
+        .chart-container { height: 330px; }
+        .table-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; margin: -2px 0 18px; }
+        .table-toolbar h2 { margin: 0; }
+        .table-tools { display: flex; flex-wrap: wrap; gap: 10px; }
+        .table-tools input, .table-tools select { padding: 10px 12px; border: 1px solid rgba(255,255,255,0.12); border-radius: 9px; background: rgba(255,255,255,0.05); color: var(--text); }
+        .table-tools input { min-width: 210px; }
+        .table-tools select option { background: #0b1930; }
+        .table-responsive { min-width: 0; }
+        table { min-width: 760px; }
+        th, td { padding: 14px 12px; }
+        tbody tr { transition: background 0.18s ease; }
+        .empty-state { display: none; padding: 28px 0; color: var(--muted); text-align: center; }
+        .flash-message { padding: 14px 18px; border-radius: 12px; font-size: 0.9rem; font-weight: 700; }
+        .flash-success { color: #9ce6b0; background: rgba(87, 214, 138, 0.1); border: 1px solid rgba(87, 214, 138, 0.24); }
+        .flash-error { color: #ffb3b6; background: rgba(255, 108, 113, 0.1); border: 1px solid rgba(255, 108, 113, 0.24); }
+        .footer { border-top: 1px solid rgba(255,255,255,0.08); margin-top: 10px; padding-top: 16px; }
+        @media (max-width: 980px) {
+            .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .scan-card { grid-column: span 2; }
+        }
+        @media (max-width: 600px) {
+            body { padding: 18px; }
+            .topbar { align-items: flex-start; }
+            header { padding-top: 18px; }
+            .grid-3 { grid-template-columns: 1fr; }
+            .scan-card { grid-column: span 1; }
+            .card { padding: 20px; }
+            .brand h1 { font-size: 2.7rem; }
+            .table-tools, .table-tools input, .table-tools select { width: 100%; }
+        }
     </style>
 </head>
 <body>
     <div class="container">
+        <!-- Show the dashboard identity and page heading. -->
+        <div class="topbar">
+            <div class="brand-mark"><span class="mark">CT</span><span>Cyber Threat <strong>Intelligence</strong></span></div>
+            <span class="live-status">System online</span>
+        </div>
         <header>
             <div class="brand">
-                <span class="badge">Threat Scanner</span>
-                <h1>Scan an IP and monitor abuse scores instantly.</h1>
-                <p>Enter an IP address below to query AbuseIPDB, store the result, and review the latest threat intel from your database.</p>
+                <p class="eyebrow">Security operations dashboard</p>
+                <h1>Check IP abuse scores with AbuseIPDB.</h1>
+                <p>URLs and email addresses are reduced to their domain IP before the AbuseIPDB lookup.</p>
             </div>
         </header>
 
+        <!-- Display scan success and error messages. -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                <div class="flash-message flash-{{ category }}" role="alert">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- Show summary metrics and the live scan form. -->
         <section class="grid-3">
-            <article class="card">
-                <h2>Total IPs logged</h2>
+            <article class="card stat-card">
+                <div class="stat-label"><span>Total IPs logged</span><span class="stat-icon">01</span></div>
                 <p class="metric" id="ipTotal">0</p>
-                <small>Number of distinct IP addresses stored in the database.</small>
+                <small class="stat-note">Distinct addresses in your watchlist</small>
             </article>
-            <article class="card">
-                <h2>Critical threats</h2>
+            <article class="card stat-card">
+                <div class="stat-label"><span>Priority threats</span><span class="stat-icon">02</span></div>
                 <p class="metric" id="criticalTotal">0</p>
-                <small>Threats with critical or high severity.</small>
+                <small class="stat-note">High and critical severity events</small>
+            </article>
+            <article class="card stat-card">
+                <div class="stat-label"><span>Average risk score</span><span class="stat-icon">03</span></div>
+                <p class="metric"><span id="averageScore">0</span><small>%</small></p>
+                <small class="stat-note">Calculated from all stored scans</small>
             </article>
             <article class="card scan-card">
-                <h2>Scan a new IP</h2>
+                <div class="stat-label"><span>Run a live scan</span><span class="stat-icon">04</span></div>
+                <h2>Email/URL Domain IP Check</h2>
                 <form action="/search" method="POST">
-                    <input type="text" name="ip_address" placeholder="Enter IP address (e.g. 8.8.8.8)" required>
-                    <button type="submit">Scan IP</button>
+                    <input type="text" name="ip_address" placeholder="Enter IP, Domain, or URL to check IP reputation..." aria-label="IP, domain, or URL to check IP reputation" required>
+                    <small class="stat-note">For URLs and emails, only the resolved domain IP is checked. This does not detect phishing or sender reputation.</small>
+                    <button type="submit">Check IP abuse score &rarr;</button>
                 </form>
             </article>
         </section>
 
+        <!-- Visualize recent abuse scores. -->
         <article class="card chart-card">
-            <h2>Latest abuse scores</h2>
+            <div class="panel-heading">
+                <div><h2>Latest abuse scores</h2><p class="panel-subtitle">A quick view of recent addresses ranked by abuse confidence.</p></div>
+                <span class="badge">LIVE DATA</span>
+            </div>
             <div class="chart-container"><canvas id="threatChart"></canvas></div>
         </article>
 
+        <!-- List saved indicators with search and severity filters. -->
         <article class="card">
-            <h2>Stored IP intelligence</h2>
+            <div class="table-toolbar">
+                <div><h2>Stored IP intelligence</h2><p class="panel-subtitle">Search, filter and review every saved indicator.</p></div>
+                <div class="table-tools">
+                    <input id="tableSearch" type="search" placeholder="Search IP or country..." aria-label="Search stored IP intelligence">
+                    <select id="severityFilter" aria-label="Filter by severity">
+                        <option value="all">All severities</option>
+                        <option value="critical">Critical</option>
+                        <option value="high">High</option>
+                        <option value="medium">Medium</option>
+                        <option value="low">Low</option>
+                        <option value="info">Info</option>
+                    </select>
+                </div>
+            </div>
             <div class="table-responsive">
                 <table>
                     <thead>
@@ -327,7 +438,7 @@
                     </thead>
                     <tbody>
                         {% for row in data %}
-                        <tr>
+                        <tr data-row data-severity="{{ row.severity or 'info' }}">
                             <td><code style="background: rgba(255,255,255,0.08); padding: 4px 8px; border-radius: 4px;">{{ row.ip_address }}</code></td>
                             <td class="{% if row.abuse_score > 50 %}status-high{% else %}status-medium{% endif %}">{{ row.abuse_score }}%</td>
                             <td><span class="badge-threat threat-{{ row.threat_type or 'unknown' }}">{{ row.threat_type or 'unknown' }}</span></td>
@@ -339,13 +450,16 @@
                     </tbody>
                 </table>
             </div>
-            <div class="footer">Showing {{ data|length }} records</div>
+            <div class="empty-state" id="emptyState">No matching indicators found.</div>
+            <div class="footer"><span>Showing <strong id="visibleCount">{{ data|length }}</strong> of {{ data|length }} records</span><span>Source: AbuseIPDB</span></div>
         </article>
     </div>
 
+    <!-- Pass saved records from Flask to the dashboard script. -->
     <div id="threat-data" data-threats='{{ data|tojson|safe }}' style="display:none"></div>
 
     <script>
+        // Load saved records and update the summary metrics.
         const rawData = JSON.parse(document.getElementById('threat-data').dataset.threats || '[]');
         const total = rawData.length;
         const criticalThreats = rawData.filter(item => item.severity === 'critical' || item.severity === 'high').length;
@@ -353,7 +467,32 @@
 
         document.getElementById('ipTotal').textContent = total;
         document.getElementById('criticalTotal').textContent = criticalThreats;
+        document.getElementById('averageScore').textContent = average;
 
+        // Filter table rows by search text and selected severity.
+        const tableSearch = document.getElementById('tableSearch');
+        const severityFilter = document.getElementById('severityFilter');
+        const rows = [...document.querySelectorAll('[data-row]')];
+        const visibleCount = document.getElementById('visibleCount');
+        const emptyState = document.getElementById('emptyState');
+        function filterRows() {
+            const query = tableSearch.value.toLowerCase().trim();
+            const severity = severityFilter.value;
+            let visible = 0;
+            rows.forEach(row => {
+                const matchesText = row.textContent.toLowerCase().includes(query);
+                const matchesSeverity = severity === 'all' || row.dataset.severity === severity;
+                const show = matchesText && matchesSeverity;
+                row.style.display = show ? '' : 'none';
+                if (show) visible += 1;
+            });
+            visibleCount.textContent = visible;
+            emptyState.style.display = visible ? 'none' : 'block';
+        }
+        tableSearch.addEventListener('input', filterRows);
+        severityFilter.addEventListener('change', filterRows);
+
+        // Prepare the latest records and colors for the score chart.
         const chartData = rawData.slice(0, 10);
         const labels = chartData.map(item => item.ip_address);
         const scores = chartData.map(item => item.abuse_score);
@@ -367,6 +506,7 @@
             'info': '#47d6ff'
         };
 
+        // Render the abuse score chart with severity-based colors.
         const ctx = document.getElementById('threatChart').getContext('2d');
         new Chart(ctx, {
             type: 'bar',
@@ -379,6 +519,7 @@
                     borderColor: severities.map(sev => colorMap[sev] || '#47d6ff'),
                     borderWidth: 1,
                     borderRadius: 12,
+                    minBarLength: 8,
                     maxBarThickness: 50,
                 }]
             },

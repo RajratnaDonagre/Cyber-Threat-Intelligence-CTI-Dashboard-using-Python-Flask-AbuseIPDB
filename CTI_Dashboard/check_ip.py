@@ -6,7 +6,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from threat_types import classify_threat_type, get_severity_level
 
-API_KEY = 'd8a1b87dd43d36826bb006ff0470341137eb6d12f752e3e0b5484093862ef3bda226eb8ebc83e79d' 
+API_KEY = '_ADD_API_' 
 IP_TO_CHECK = '118.25.6.39' 
 url = 'https://api.abuseipdb.com/api/v2/check'
 

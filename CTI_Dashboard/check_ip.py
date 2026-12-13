@@ -10,7 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from threat_types import classify_threat_type, get_severity_level
 
 # Set the API details and the IP address to check.
-API_KEY = os.environ.get('ad16b79530cfc2f13caed195e4f2a59d98ab7b0c99e1f4dfebb103caa540849739860c66906eb1cd')
+API_KEY = os.environ.get('_ADD_API')
 IP_TO_CHECK = '118.25.6.39' 
 url = 'https://api.abuseipdb.com/api/v2/check'
 

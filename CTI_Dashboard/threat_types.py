@@ -4,6 +4,7 @@ Threat classification types and severity levels for CTI Dashboard
 
 class ThreatType:
     """Enum for threat classification"""
+    # Labels used to describe the observed threat category.
     MALWARE = "malware"
     SPAM = "spam"
     PHISHING = "phishing"
@@ -18,6 +19,7 @@ class ThreatType:
 
 class ThreatSeverity:
     """Threat severity levels based on abuse score"""
+    # Severity labels ordered from most urgent to informational.
     CRITICAL = "critical"      # 80-100
     HIGH = "high"              # 60-79
     MEDIUM = "medium"          # 40-59
@@ -27,6 +29,7 @@ class ThreatSeverity:
 
 def get_severity_level(abuse_score):
     """Determine threat severity from abuse score"""
+    # Match the score to its corresponding severity range.
     if abuse_score >= 80:
         return ThreatSeverity.CRITICAL
     elif abuse_score >= 60:
@@ -41,6 +44,7 @@ def get_severity_level(abuse_score):
 
 def classify_threat_type(abuseipdb_data):
     """Classify threat based on AbuseIPDB response data"""
+    # Start with an unknown label until the response provides evidence.
     threat_type = ThreatType.UNKNOWN
     
     # Check usage_type if available

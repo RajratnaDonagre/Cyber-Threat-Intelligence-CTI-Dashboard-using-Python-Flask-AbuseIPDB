@@ -1,21 +1,31 @@
+# Import web, networking, database, and path utilities used by the dashboard.
 from pathlib import Path
-from flask import Flask, render_template, request, redirect, url_for
+from flask import Flask, flash, render_template, request, redirect, url_for
+import ipaddress
+import socket
 import sqlite3
 import requests
 import sys
+from urllib.parse import urlparse
+import os
+from dotenv import load_dotenv
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from threat_types import ThreatType, ThreatSeverity, get_severity_level, classify_threat_type
 
+# Set the project paths and initialize the Flask application.
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DB_PATH = PROJECT_ROOT / 'threat_data.db'
 TEMPLATE_DIR = Path(__file__).resolve().parent
+load_dotenv(PROJECT_ROOT / '.env')
 
 app = Flask(__name__, template_folder=str(TEMPLATE_DIR))
-API_KEY = 'ADD_YOUR_API_KEY'
+app.config['SECRET_KEY'] = os.environ.get('FLASK_SECRET_KEY', 'cti-dashboard-dev-key')
+ABUSEIPDB_API_KEY = os.environ.get('ABUSEIPDB_API_KEY')
 
 
 def init_db():
+    # Create the main table and add classification columns for older databases.
     conn = sqlite3.connect(DB_PATH)
     cursor = conn.cursor()
     
@@ -52,6 +62,7 @@ init_db()
 
 
 def get_threat_data():
+    # Return saved threat records as dictionaries for the dashboard template.
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
     cursor = conn.cursor()
@@ -60,19 +71,68 @@ def get_threat_data():
     conn.close()
     return [dict(r) for r in rows]
 
+
+def resolve_scan_target(value):
+    """Convert an IP, URL, email, or hostname into an IP for AbuseIPDB."""
+    # Validate the input and accept a direct IP address when possible.
+    target = (value or '').strip()
+    if not target or len(target) > 320:
+        raise ValueError('Enter a valid IP address, link, email, or hostname.')
+
+    try:
+        return str(ipaddress.ip_address(target))
+    except ValueError:
+        pass
+
+    # Extract the domain from an email address or URL-like input.
+    if '@' in target and not target.startswith(('http://', 'https://')):
+        target = target.rsplit('@', 1)[-1]
+
+    if '://' not in target:
+        target = f'https://{target}'
+
+    hostname = urlparse(target).hostname
+    if not hostname:
+        raise ValueError('Could not identify a hostname in that input.')
+
+    # Resolve the hostname to an IPv4 address for the reputation lookup.
+    try:
+        return socket.gethostbyname(hostname)
+    except socket.gaierror as error:
+        raise ValueError(f'Could not resolve {hostname}.') from error
+
+
 @app.route('/')
 def dashboard():
+    # Load saved records and render the main dashboard page.
     data = get_threat_data()
     return render_template('index.html', data=data)
 @app.route('/search', methods=['POST'])
 def search_ip():
-    ip_to_check = request.form.get('ip_address')
+    # Validate the API key and convert the submitted target to an IP address.
+    submitted_target = request.form.get('ip_address')
+    if not ABUSEIPDB_API_KEY:
+        flash('Set ABUSEIPDB_API_KEY to enable IP and hostname scans.', 'error')
+        return redirect(url_for('dashboard'))
+
+    try:
+        ip_to_check = resolve_scan_target(submitted_target)
+    except ValueError as error:
+        flash(str(error), 'error')
+        return redirect(url_for('dashboard'))
+
     url = 'https://api.abuseipdb.com/api/v2/check'
     querystring = {'ipAddress': ip_to_check, 'maxAgeInDays': '90'}
-    headers = {'Accept': 'application/json', 'Key': API_KEY}
-    response = requests.get(url, headers=headers, params=querystring)
+    headers = {'Accept': 'application/json', 'Key': ABUSEIPDB_API_KEY}
+    # Query AbuseIPDB and show a message if the service cannot be reached.
+    try:
+        response = requests.get(url, headers=headers, params=querystring, timeout=15)
+    except requests.RequestException:
+        flash('AbuseIPDB could not be reached. Check your connection and try again.', 'error')
+        return redirect(url_for('dashboard'))
     
     if response.status_code == 200:
+        # Extract the result, classify it, and store it in the database.
         data = response.json()
         api_data = data['data']
         ip = api_data['ipAddress']
@@ -91,7 +151,11 @@ def search_ip():
         ''', (ip, score, threat_type, severity, country))
         conn.commit()
         conn.close()
+        flash(f'Scan complete for {ip}.', 'success')
+    else:
+        flash('AbuseIPDB rejected this scan. Verify your API key and target.', 'error')
     return redirect(url_for('dashboard'))
 
 if __name__ == '__main__':
+    # Start the dashboard when this file is run directly.
     app.run(debug=True, host='0.0.0.0', port=5000)
